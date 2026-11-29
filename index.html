@@ -455,7 +455,7 @@ modal(`<div class="p-5 pt-6">${closeBtnL}<h2 class="text-xl font-extrabold">O qu
 }
 function resetFilters(){S.cat="Todas";$("q").value="";renderStores();scrollTo({top:0,behavior:"smooth"})}
 const norm=t=>String(t??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-function hay(s){return norm([s.name,s.category,s.description,s.address,s.reference,s.time_text,...(s.menu||[]).map(m=>(m.name||"")+" "+(m.desc||""))].join(" "))}
+function hay(s){return norm([s.name,s.category,s.description,s.address,s.reference,s.time_text,s.keywords,...(s.menu||[]).map(m=>(m.name||"")+" "+(m.desc||""))].join(" "))}
 function doSearch(){renderStores();$("q").blur();const g=$("grid");if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$("topbar").offsetHeight-90,behavior:"smooth"})}
 function renderStores(){
 renderCats();

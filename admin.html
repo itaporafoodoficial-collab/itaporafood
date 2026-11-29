@@ -633,6 +633,12 @@ function storeForm(id) {
     </div>
 
     <div>
+      <label class="admin-label">Palavras-chave de busca (não aparecem no app)</label>
+      <textarea id="f_kw" class="admin-input" rows="3" maxlength="300" style="resize:vertical" placeholder="Ex.: Borracharia do Amarildo, Relojoaria do Érico, Relojoaria da Edna">${esc(F.keywords || "")}</textarea>
+      <p class="text-[11px] text-slate-500 mt-1">Outros nomes pelos quais o comércio é conhecido. Separe com vírgula. Quando alguém digitar isso na busca do app, o comércio aparece. O cliente não vê essas palavras.</p>
+    </div>
+
+    <div>
       <label class="admin-label">WhatsApp do Comércio</label>
       <input id="f_phone" class="admin-input" inputmode="tel" value="${esc(F.phone || "")}" placeholder="67 99999-9999">
       <p class="text-[11px] text-slate-400 mt-1">O prefixo 55 é incluído automaticamente ao salvar.</p>
@@ -809,6 +815,7 @@ async function saveStore() {
     photos: F.photos, monthly_price: val("f_mp") === "" ? null : +val("f_mp"), paid_until: val("f_paid") || null, active: $("f_act").checked
   };
 
+  const kw = val("f_kw"); if (kw || F.keywords) row.keywords = kw || null;
   if (F.id) row.id = F.id;
   const e = await db.save("stores", row);
   if (e) return toast("Erro: " + e);
