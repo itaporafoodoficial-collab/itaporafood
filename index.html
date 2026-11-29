@@ -153,13 +153,12 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 #supSub.open{grid-template-rows:1fr}
 #supSub>div{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#drawer,#drawerBg,#supSub{transition:none!important}}
-/* ===== Anúncio especial: card grande com borda prateada ===== */
+/* ===== Anúncio especial: card com borda fina na cor do app (sem animação, para rodar liso) ===== */
 #spad{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px));background:rgba(2,6,23,.8);opacity:0;transition:opacity .35s ease;font-family:Figtree,system-ui,sans-serif}
 #spad.show{opacity:1}
 #spad[hidden]{display:none}
-.spc{position:relative;width:min(94vw,560px);height:min(84vh,780px);padding:5px;border-radius:26px;background:linear-gradient(135deg,#ffffff 0%,#9ca3af 14%,#f8fafc 28%,#6b7280 44%,#e5e7eb 58%,#94a3b8 72%,#ffffff 86%,#9ca3af 100%);background-size:260% 260%;animation:spShine 4s linear infinite;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 0 30px rgba(226,232,240,.6),0 26px 60px -10px rgba(0,0,0,.75)}
-@keyframes spShine{0%{background-position:0% 50%}100%{background-position:260% 50%}}
-.spi{height:100%;border-radius:21px;overflow:hidden;background:#0b1220;display:flex;flex-direction:column;position:relative}
+.spc{position:relative;width:min(88vw,500px);height:min(76vh,700px);padding:2px;border-radius:22px;background:#dc2626;box-shadow:0 14px 34px -12px rgba(0,0,0,.6)}
+.spi{height:100%;border-radius:20px;overflow:hidden;background:#0b1220;display:flex;flex-direction:column;position:relative}
 .spm{position:relative;flex:1 1 auto;min-height:0;background:#000}
 .spm video,.spm img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-select:none}
 .spx{position:absolute;top:10px;right:10px;z-index:6;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#f1f5f9,#94a3b8 55%,#e2e8f0);color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.55)}
@@ -170,7 +169,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .spb{display:flex;flex-wrap:wrap;gap:8px}
 .spt h3+.spb{margin-top:12px}
 .spb a{flex:1 1 120px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;color:#fff;font-weight:800;font-size:13px;padding:11px 12px;border-radius:999px;text-decoration:none}
-@media(prefers-reduced-motion:reduce){.spc{animation:none}#spad{transition:none}}
+@media(prefers-reduced-motion:reduce){#spad{transition:none}}
 </style>
 </head>
 <body class="pb-10" style="padding-bottom:calc(var(--adh) + 3px + env(safe-area-inset-bottom,0px) + 16px)">
