@@ -230,6 +230,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
       <a id="supMail" class="flex items-center gap-3 pl-6 pr-4 py-3"><i class="fa-solid fa-envelope text-xl text-slate-500 w-6 text-center"></i><span class="text-sm leading-tight"><b class="block">E-mail</b><span id="supMailTxt" class="text-slate-500"></span></span></a>
     </div></div>
     <button id="instBtn" hidden onclick="menuGo('openInstall')" class="w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold hover:bg-slate-50"><i class="fa-solid fa-download w-5 text-center text-red-600"></i>Instalar app</button>
+    <button onclick="menuGo('refreshData')" class="w-full flex items-center gap-3 px-4 py-3.5 text-left font-semibold hover:bg-slate-50"><i class="fa-solid fa-rotate w-5 text-center text-red-600"></i>Atualizar dados</button>
   </nav>
   <div id="drawerOut" class="p-4 border-t border-slate-100" hidden><button onclick="menuGo('logout')" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 font-bold text-sm"><i class="fa-solid fa-right-from-bracket mr-1.5"></i>Sair da conta</button></div>
 </aside>
@@ -378,7 +379,10 @@ S.cfg=Object.fromEntries((d[2]||[]).map(x=>[x.key,x.value]));setCats(S.cfg.categ
 }
 const netErr=x=>x&&x.error&&(x.status===0||/fetch|network|load failed|timeout/i.test(x.error.message||""));
 function fromCache(){const c=LS.g(LS_KEY);if(c&&c.d){applyData(c.d);S.cached=true}else{S.stores=[];S.ads=[];S.specials=[];S.cfg={};S.cached=false}}
-async function load(){
+/* Dados: só consulta o Supabase de novo depois de 10 minutos (ou ao tocar em "Atualizar dados" no menu) */
+const DATA_TTL=10*60*1000;
+async function load(force){
+if(sb&&!force){const c=LS.g(LS_KEY);if(c&&c.d&&c.t&&Date.now()-c.t<DATA_TTL){applyData(c.d);setOffline(false);renderStores();startAds();route();maybeSpecial();return}}
 let off=false;
 if(sb){
 try{
@@ -424,7 +428,7 @@ bs.forEach(b=>b.disabled=false);btn.textContent=tx;
 if(!ok||OFF.on){toast("Ainda sem conexão");if(!$("offl").hidden)OFF.t=setTimeout(offClose,9000)}
 }
 addEventListener("offline",()=>setOffline(true));
-addEventListener("online",()=>{if(OFF.on)load()});
+addEventListener("online",()=>{if(OFF.on)load(true)});
 
 /* ===== Vitrine ===== */
 const CAT_FIXAS=["Lanchonetes","Pizzarias","Espetinhos","Sorveterias","Distribuidoras de bebidas"];
@@ -515,7 +519,7 @@ const ft=(fr.z!==1||fr.x||fr.y)?`transform:translate(${fr.x}%,${fr.y}%) scale(${
 const blur=ft&&im?`<img src="${esc(im)}" alt="" aria-hidden="true" class="adblur absolute inset-0 w-full h-full object-cover" style="filter:blur(14px);transform:scale(1.3);opacity:.75">`:"";
 let bg;
 const oc=ft?"admf":"object-cover",fa=ft?`data-fz="${fr.z},${fr.x},${fr.y}"`:"";
-if(vd){const po=media(fi.u,"image");bg=`<div class="absolute inset-0 bg-black"></div>${blur}<video src="${esc(fv.u)}" ${po?`poster="${esc(po)}"`:""} muted loop playsinline preload="auto" aria-label="${esc(a.title||"Anúncio em vídeo")}" class="admed ${oc} absolute inset-0 w-full h-full" ${fa} ${ft?'onloadedmetadata="fz(this)"':""}></video>`}
+if(vd){const po=media(fi.u,"image");bg=`<div class="absolute inset-0 bg-black"></div>${blur}<video src="${esc(fv.u)}" ${po?`poster="${esc(po)}"`:""} muted loop playsinline preload="metadata" aria-label="${esc(a.title||"Anúncio em vídeo")}" class="admed ${oc} absolute inset-0 w-full h-full" ${fa} ${ft?'onloadedmetadata="fz(this)"':""}></video>`}
 else bg=`<div class="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-600"></div>${blur}`+(im?`<img src="${esc(im)}" alt="${esc(a.title||"Anúncio")}" onerror="this.remove()" class="admed ${oc} absolute inset-0 w-full h-full" ${fa} ${ft?'onload="fz(this)"':""}>`:"");
 return`<div class="slide" onclick="adClick(${i})" style="${cur}">${bg}${adOverlay(a)}</div>`}).join("");
 S.ai=0;showAd();
@@ -540,6 +544,7 @@ if(!t&&!sb&&!btn)return"";
 return`<div class="adscrim"></div><div class="adov"><div class="adtx">${t}${sb}</div><div class="adcta">${btn}</div></div>`;
 }
 function adTick(){
+if(document.hidden)return;
 S.left--;S.tk=(S.tk||0)+1;
 if(S.left<=0){
 if(S.ads.length>1){S.ai=(S.ai+1)%S.ads.length;showAd();return}
@@ -559,12 +564,13 @@ sl.forEach((e,i)=>{
 const v=e.querySelector("video");
 if(i==S.ai){
 clearTimeout(e._t);e.classList.remove("out");e.classList.add("on");e.classList.toggle("enter",change);{const m=e.querySelector("[data-fz]");if(m)fz(m)}
-if(v){v.muted=!S.sound;v.loop=true;try{v.currentTime=0}catch(x){}const r=v.play();if(r&&r.catch)r.catch(()=>{})}
+if(v){v.preload="auto";v.muted=!S.sound;v.loop=true;try{v.currentTime=0}catch(x){}const r=v.play();if(r&&r.catch)r.catch(()=>{})}
 }else if(i==prev&&change){
 e.classList.remove("on","enter");e.classList.add("out");
 clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove("out");if(v)v.pause()},750);
 }else{e.classList.remove("on","enter","out");if(v)v.pause()}
 });
+{const nx=sl[(S.ai+1)%sl.length],nv=nx&&nx.querySelector("video");if(nv)nv.preload="auto"}
 if(change){const w=$("adSweep");w.classList.remove("go");void w.offsetWidth;w.classList.add("go")}
 const a=S.ads[S.ai];S.left=adSecs(a);$("adSec").textContent=S.left;track("ad_view",a.id);
 }
@@ -849,6 +855,8 @@ function toggleSup(){const o=$("supSub").classList.toggle("open");$("supBtn").se
 function menuGo(fn){closeMenu();setTimeout(()=>window[fn](),200)}
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("drawer").classList.contains("open"))closeMenu()});
 
+async function refreshData(){toast("Atualizando...");await load(true);toast("Dados atualizados")}
+
 /* ----- Instalar app (PWA) ----- */
 const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true}catch(e){return false}};
 let deferredInstall=null;
@@ -964,7 +972,7 @@ performance.getEntriesByType("resource").forEach(e=>{try{const u=new URL(e.name)
 
 /* ===== Início ===== */
 initAuth();load();track("app_open");
-setInterval(()=>{if($("modal").classList.contains("hidden"))renderStores()},60000);
+setInterval(()=>{if(document.hidden||!$("modal").classList.contains("hidden"))return;const g=S.stores.map(s=>status(s).open?1:0).join("");if(S.sig===undefined){S.sig=g;return}if(g!==S.sig){S.sig=g;renderStores()}},60000);
 (function(){
 const T=4500,t0=performance.now(),bar=$("spBar"),pct=$("spPct");
 function f(now){const p=Math.min((now-t0)/T,1),v=Math.round(p*100);bar.style.width=v+"%";pct.textContent=v+"%";$("splash").setAttribute("aria-valuenow",v);
